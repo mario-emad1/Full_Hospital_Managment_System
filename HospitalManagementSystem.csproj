@@ -18,4 +18,11 @@
     </None>
   </ItemGroup>
 
+  <!-- The Department Client is a separate project in its own folder. Keep its files out of this project. -->
+  <ItemGroup>
+    <Compile Remove="DepartmentClient\**" />
+    <EmbeddedResource Remove="DepartmentClient\**" />
+    <None Remove="DepartmentClient\**" />
+  </ItemGroup>
+
 </Project>

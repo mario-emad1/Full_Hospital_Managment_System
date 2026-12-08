@@ -67,9 +67,11 @@ public partial class AppointmentForm : Form
         catch (AppException ex) { MessageService.ShowError(ex.UserMessage); }
     }
     private AppointmentView Selected() => dgvAppointments.CurrentRow == null ? null : _items[dgvAppointments.CurrentRow.Index];
-    private void btnNew_Click(object s, EventArgs e) { using var f = new AppointmentEditForm(_service); if (f.ShowDialog(this) == DialogResult.OK) LoadData(); }
-    private void btnEdit_Click(object s, EventArgs e) { var item = Selected(); if (item == null) return; using var f = new AppointmentEditForm(_service, item.Id); if (f.ShowDialog(this) == DialogResult.OK) LoadData(); }
-    private void btnCancelAppointment_Click(object s, EventArgs e) { var item = Selected(); if (item == null || !MessageService.Confirm("Cancel this appointment?")) return; try { _service.Cancel(item.Id); LoadData(); } catch (AppException ex) { MessageService.ShowError(ex.UserMessage); } }
-    private void btnDelete_Click(object s, EventArgs e) { var item = Selected(); if (item == null || !MessageService.Confirm("Delete this appointment?")) return; try { _service.Delete(item.Id); LoadData(); } catch (AppException ex) { MessageService.ShowError(ex.UserMessage); } }
+    // After each saved change, HospitalEvents tells the Reception Network Server (if running),
+    // which sends an APPOINTMENT_UPDATE message to the connected department terminals.
+    private void btnNew_Click(object s, EventArgs e) { using var f = new AppointmentEditForm(_service); if (f.ShowDialog(this) == DialogResult.OK) { LoadData(); HospitalEvents.RaiseAppointmentChanged("A new appointment was booked."); } }
+    private void btnEdit_Click(object s, EventArgs e) { var item = Selected(); if (item == null) return; using var f = new AppointmentEditForm(_service, item.Id); if (f.ShowDialog(this) == DialogResult.OK) { LoadData(); HospitalEvents.RaiseAppointmentChanged($"Appointment #{item.Id} ({item.PatientName}) was updated."); } }
+    private void btnCancelAppointment_Click(object s, EventArgs e) { var item = Selected(); if (item == null || !MessageService.Confirm("Cancel this appointment?")) return; try { _service.Cancel(item.Id); LoadData(); HospitalEvents.RaiseAppointmentChanged($"Appointment #{item.Id} ({item.PatientName}, {item.AppointmentDate:yyyy-MM-dd} {TimeSlots.Format(item.AppointmentTime)}) was cancelled.", item.DepartmentName); } catch (AppException ex) { MessageService.ShowError(ex.UserMessage); } }
+    private void btnDelete_Click(object s, EventArgs e) { var item = Selected(); if (item == null || !MessageService.Confirm("Delete this appointment?")) return; try { _service.Delete(item.Id); LoadData(); HospitalEvents.RaiseAppointmentChanged($"Appointment #{item.Id} ({item.PatientName}) was deleted.", item.DepartmentName); } catch (AppException ex) { MessageService.ShowError(ex.UserMessage); } }
     private void dgvAppointments_DoubleClick(object s, EventArgs e) => btnEdit_Click(s, e);
 }

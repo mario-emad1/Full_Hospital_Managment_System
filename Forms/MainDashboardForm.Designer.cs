@@ -6,7 +6,7 @@ partial class MainDashboardForm
     private Panel pnlSidebar, pnlContent, pnlSpacer;
     private FlowLayoutPanel buttons;
     private Label lblHeader, lblContent;
-    private Button btnDashboard, btnPatients, btnDoctors, btnDepartments, btnAppointments, btnPatientHistory, btnReports, btnConnection, btnLogout;
+    private Button btnDashboard, btnPatients, btnDoctors, btnDepartments, btnAppointments, btnPatientHistory, btnReports, btnDataProcessing, btnNetworkServer, btnConnection, btnLogout;
 
     protected override void Dispose(bool disposing) { if (disposing) components?.Dispose(); base.Dispose(disposing); }
 
@@ -24,6 +24,8 @@ partial class MainDashboardForm
         btnAppointments = new Button();
         btnPatientHistory = new Button();
         btnReports = new Button();
+        btnDataProcessing = new Button();
+        btnNetworkServer = new Button();
         btnConnection = new Button();
         btnLogout = new Button();
         buttons = new FlowLayoutPanel();
@@ -99,6 +101,26 @@ partial class MainDashboardForm
         btnReports.ForeColor = Color.White;
         btnReports.TextAlign = ContentAlignment.MiddleLeft;
         //
+        // btnDataProcessing
+        //
+        btnDataProcessing.Name = "btnDataProcessing";
+        btnDataProcessing.Text = "Data Processing";
+        btnDataProcessing.Width = 180;
+        btnDataProcessing.Height = 40;
+        btnDataProcessing.FlatStyle = FlatStyle.Flat;
+        btnDataProcessing.ForeColor = Color.White;
+        btnDataProcessing.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // btnNetworkServer
+        //
+        btnNetworkServer.Name = "btnNetworkServer";
+        btnNetworkServer.Text = "Network Server";
+        btnNetworkServer.Width = 180;
+        btnNetworkServer.Height = 40;
+        btnNetworkServer.FlatStyle = FlatStyle.Flat;
+        btnNetworkServer.ForeColor = Color.White;
+        btnNetworkServer.TextAlign = ContentAlignment.MiddleLeft;
+        //
         // btnConnection
         //
         btnConnection.Name = "btnConnection";
@@ -141,6 +163,8 @@ partial class MainDashboardForm
         buttons.Controls.Add(btnAppointments);
         buttons.Controls.Add(btnPatientHistory);
         buttons.Controls.Add(btnReports);
+        buttons.Controls.Add(btnDataProcessing);
+        buttons.Controls.Add(btnNetworkServer);
         buttons.Controls.Add(pnlSpacer);
         buttons.Controls.Add(btnConnection);
         buttons.Controls.Add(btnLogout);
@@ -179,8 +203,8 @@ partial class MainDashboardForm
         //
         Controls.Add(pnlContent);
         Controls.Add(pnlSidebar);
-        ClientSize = new Size(1100, 700);
-        MinimumSize = new Size(1000, 650);
+        ClientSize = new Size(1150, 760);
+        MinimumSize = new Size(1050, 720);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Hospital Management System";
     }

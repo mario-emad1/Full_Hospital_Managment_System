@@ -29,9 +29,9 @@ public partial class ReportsForm : Form
         if (dtpFrom.Checked && dtpTo.Checked && dtpFrom.Value.Date > dtpTo.Value.Date) { MessageService.ShowWarning("From date cannot be after To date."); return; }
         _cts?.Cancel(); _cts = new CancellationTokenSource(); SetLoading(true);
         try { _report = await _service.GetReportAsync(cmbType.SelectedItem.ToString(), dtpFrom.Checked ? dtpFrom.Value.Date : null, dtpTo.Checked ? dtpTo.Value.Date : null, _cts.Token); ShowReport(); }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { if (!IsDisposed) lblStatus.Text = "Report loading cancelled (a newer request replaced it)."; }
         catch (AppException ex) { MessageService.ShowError(ex.UserMessage); }
-        finally { SetLoading(false); }
+        finally { if (!IsDisposed) SetLoading(false); }
     }
 
     private void ShowReport()
@@ -53,7 +53,9 @@ public partial class ReportsForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         using var cts = new CancellationTokenSource(); btnCancelExport.Tag = cts; btnCancelExport.Visible = true; progress.Visible = true;
         try { await _exportService.ExportToCsvAsync(_report, dialog.FileName, new Progress<int>(value => progress.Value = value), cts.Token); MessageService.ShowInfo("Report exported successfully."); }
-        catch (OperationCanceledException) { if (File.Exists(dialog.FileName)) File.Delete(dialog.FileName); }
+        catch (OperationCanceledException) { if (File.Exists(dialog.FileName)) File.Delete(dialog.FileName); lblStatus.Text = "Export cancelled. The incomplete file was deleted."; }
+        catch (IOException ex) { Logger.Error("CSV export failed.", ex); MessageService.ShowError("The file could not be written. Close it in other programs and try again."); }
+        catch (UnauthorizedAccessException ex) { Logger.Error("CSV export failed.", ex); MessageService.ShowError("You do not have permission to write to this folder."); }
         finally { btnCancelExport.Visible = false; progress.Visible = false; }
     }
     private void btnCancelExport_Click(object sender, EventArgs e) => (btnCancelExport.Tag as CancellationTokenSource)?.Cancel();

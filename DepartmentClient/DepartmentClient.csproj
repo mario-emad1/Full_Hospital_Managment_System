@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TCP client application for hospital departments. It talks to the Reception Network Server
+       that runs inside HospitalManagementSystem (menu: Network Server). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <RootNamespace>HospitalDepartmentClient</RootNamespace>
+    <AssemblyName>HospitalDepartmentClient</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The message protocol is shared with the server, so both sides use the same framing. -->
+    <Compile Include="..\Shared\NetworkProtocol.cs" Link="Shared\NetworkProtocol.cs" />
+  </ItemGroup>
+
+</Project>

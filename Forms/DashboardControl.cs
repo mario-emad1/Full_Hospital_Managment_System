@@ -46,7 +46,11 @@ public partial class DashboardControl : UserControl
             chart.Items = await chartTask;
             gridUpcoming.DataSource = (await appointmentsTask).Select(x => new { Date = x.AppointmentDate.ToString("yyyy-MM-dd"), Time = TimeSlots.Format(x.AppointmentTime), x.PatientName, x.DoctorName, x.DepartmentName, x.Reason }).ToList();
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException)
+        {
+            // Expected: a newer refresh started or the dashboard was closed. Nothing to show to the user.
+            Logger.Info("Dashboard loading was cancelled.");
+        }
         catch (AppException ex) { MessageService.ShowError(ex.UserMessage); }
         finally { if (!IsDisposed) { loading.Visible = false; btnRefresh.Enabled = true; } }
     }

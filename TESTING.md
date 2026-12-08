@@ -1,8 +1,15 @@
 # Test Checklist
 
-Run these tests before submission. Start from fresh sample data: drop `HospitalDB`, then run `Database/01_schema.sql` and `Database/02_seed.sql`. Log in as **admin / admin123** unless a step says otherwise.
+Run these tests before submission. Tick each box when the result is correct.
 
-Tick each box when the result is correct.
+- **Part 1** tests the database application (ADO.NET module).
+- **Part 2** tests the multithreading, asynchronous and network modules.
+
+---
+
+# Part 1 – Database application
+
+Run these tests before submission. Start from fresh sample data: drop `HospitalDB`, then run `Database/01_schema.sql` and `Database/02_seed.sql`. Log in as **admin / admin123** unless a step says otherwise.
 
 ## A. Database and connection
 
@@ -94,3 +101,70 @@ GROUP BY d.FullName ORDER BY d.FullName;
 
 - [ ] **J1.** Log in as **reception**. Doctors and Departments are read-only. Patient History is visible. Reports is hidden.
 - [ ] **J2.** Log in as **dr.ahmed**. Only Dashboard and Appointments (read-only, own appointments only) are visible.
+
+---
+
+# Part 2 – Multithreading, asynchronous programming and network
+
+**Before you start:** create the database (README section 2), then start both projects (README section 4). Log in as `admin` / `admin123`.
+
+---
+
+## K. Multithreading and asynchronous programming
+
+Open **Data Processing**.
+
+| # | Test | Expected result | ✓ |
+|---|---|---|---|
+| K1 | Set Rows to `5000`, press **Create Sample CSV...**, save the file | The progress bar moves to 100%. The log shows a line from the worker thread `SampleCsvWriter` with a different thread id. Status: **Completed** | ☐ |
+| K2 | Press **Import Patients CSV...** and choose the file from K1 | Progress goes from 0% to 100%. Status: **In Progress**, then **Completed**. The grid lists the rejected rows (wrong phone numbers) | ☐ |
+| K3 | During K2, move the window, open **Doctors** and **Departments**, then come back to **Data Processing** | The window moves smoothly. Other screens open. The import is still running or has finished. (Screens that read patients wait until the import ends: see README 7.1) | ☐ |
+| K4 | Create a new sample file, import it, and press **Cancel Operation** at about 50% | Status: **Cancelled**. Message: "the transaction was rolled back". Open **Patients**: the number of patients did not change | ☐ |
+| K5 | After K4, import the same file again | The import starts again and finishes (**Completed**) | ☐ |
+| K6 | Import the file from K1 a second time | All valid rows are counted as "skipped" (already exist). No duplicates are added | ☐ |
+| K7 | Press **Start Data Quality Scan** | Progress goes to 100%. The grid lists issues, including **Possible duplicate patient** rows (the near-duplicates from the sample file) | ☐ |
+| K8 | Run the scan with Workers = `1`, then with Workers = `8` | Both runs find the **same number of issues** (the `lock` keeps the shared results correct) | ☐ |
+| K9 | Start the scan and press **Cancel Operation** | Status: **Cancelled**. All buttons are enabled again | ☐ |
+| K10 | Start one operation and look at the other start buttons | They are disabled until the operation ends (only one operation runs at a time) | ☐ |
+| K11 | Open the CSV file in Excel (this locks the file) and import it; also import a text file without the correct first line | Status: **Failed** with a clear message. The buttons are enabled again. The application does not crash | ☐ |
+| K12 | Stop SQL Server (or set a wrong server in Connection Settings) and start the scan | Status: **Failed** with a database message. No crash | ☐ |
+| K13 | **Reports** → load a report → **Export CSV** | The progress bar shows during export; the file is created | ☐ |
+
+## L. Network application
+
+Use the **Network Server** screen (main application) and two **Department Client** windows.
+
+| # | Test | Expected result | ✓ |
+|---|---|---|---|
+| L1 | Server: port `5050` → **Start Server** | Status: **Listening on port 5050**. Log: "Server started" | ☐ |
+| L2 | Press **Start Server** again (button is disabled) / try a port used by another program | Already running cannot be started again. Port in use → clear error message | ☐ |
+| L3 | Client 1: `127.0.0.1`, `5050`, "Cardiology Desk", Cardiology → **Connect** | Client status: **Connected**. Welcome message in the history. Server list shows the client | ☐ |
+| L4 | Client 2: "Pediatrics Desk", Pediatrics → **Connect** | Both clients are in the server list. Client 1 gets the notice "Pediatrics Desk is now online" | ☐ |
+| L5 | Client 1: **Get Appointments** (pick a date that has appointments) | The grid shows the Cardiology appointments from the database | ☐ |
+| L6 | Client 2: search patient `Sara` | The grid shows matching patients | ☐ |
+| L7 | Client 1: send several messages to reception, one after another | Each message appears in **Messages from departments**. Each gets an ACK in the client history | ☐ |
+| L8 | Client 1: **Test Connection (Echo)** many times | Each echo comes back. No new connection is needed | ☐ |
+| L9 | Server: type a notice → **Broadcast to All** | Both clients show the notice | ☐ |
+| L10 | Server: select Client 2 in the list → **Send to Selected** | Only Client 2 shows the notice | ☐ |
+| L11 | Main application → **Appointments** → cancel an appointment of Cardiology | Client 1 shows "UPDATE from reception" and its appointment list refreshes | ☐ |
+| L12 | Client 2: **Disconnect** | Server log: "disconnected". The server list now has 1 client. Client 1 gets "went offline" and keeps working (try L8 again) | ☐ |
+| L13 | Close Client 1 with the X button | The client disconnects first, then closes. The server removes it | ☐ |
+| L14 | Kill a client in Task Manager | The server log shows "lost connection" and removes it. No crash | ☐ |
+| L15 | With clients connected, press **Stop Server** | Clients show "The server was shut down" and go back to **Disconnected**. Server: **Stopped**, list empty | ☐ |
+| L16 | **Start Server** again, then **Connect** the clients again | Everything works again | ☐ |
+| L17 | Client: connect when the server is stopped | Message: "no server is listening". Client stays usable | ☐ |
+| L18 | Client: wrong address (`10.255.255.1`) / unknown host (`abc.invalid`) / port `80` / empty address / empty message | A clear message for each case. No crash | ☐ |
+| L19 | Close the main application while the server has clients | The server stops first, the clients are told, then the window closes | ☐ |
+| L20 | (Optional) Two computers on the same network: use the IP shown on the server screen | The client connects from the other computer | ☐ |
+
+## M. Complete project
+
+| # | Test | ✓ |
+|---|---|---|
+| M1 | The solution opens and builds in Visual Studio with no errors | ☐ |
+| M2 | Login works for `admin`, `reception` and `dr.ahmed` (the doctor does not see Data Processing or Network Server) | ☐ |
+| M3 | Patients, Doctors, Departments, Appointments: add, edit, delete, search and filter still work | ☐ |
+| M4 | Doctors → **Transfer & Remove** transaction still works (commit and rollback) | ☐ |
+| M5 | Patient History (DataSet, DataRelation, BindingSource) still works | ☐ |
+| M6 | Dashboard and Reports (charts, export, print preview) still work | ☐ |
+| M7 | Patients imported in section A appear in the Patients screen and in reports | ☐ |
